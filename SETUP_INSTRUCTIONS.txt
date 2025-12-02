@@ -1,0 +1,183 @@
+
+╔══════════════════════════════════════════════════════════════════════╗
+║          LOCALHOST CONFIGURATION - SETUP INSTRUCTIONS                ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+📋 CONFIGURATION DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Server IP:        10.140.22.16
+Database:         water_monitoring
+Username:         root
+Password:         (empty - default XAMPP)
+Station ID:       1 (configurable)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+📦 FILES CONFIGURED (4 FILES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. dashboard-2_localhost.php          - Main dashboard interface
+2. ingest_FIXED_localhost.php         - ESP32 data receiver endpoint  
+3. sensor_readings_FIXED_localhost.php - API to fetch latest sensor data
+4. scrip_FIXED_localhost.js           - Frontend JavaScript (updated URLs)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+🚀 STEP-BY-STEP SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: START XAMPP SERVICES
+────────────────────────────────────────────────────────────────────
+✓ Open XAMPP Control Panel
+✓ Start Apache
+✓ Start MySQL
+✓ Verify both services show "Running" status
+
+
+STEP 2: PREPARE DATABASE
+────────────────────────────────────────────────────────────────────
+✓ Open phpMyAdmin: http://localhost/phpmyadmin
+✓ Ensure database 'water_monitoring' exists
+✓ Verify tables exist:
+   - water_data
+   - refilling_stations
+   - station_autotest_settings
+
+
+STEP 3: DEPLOY PHP FILES
+────────────────────────────────────────────────────────────────────
+✓ Copy these 3 PHP files to: C:\xampp\htdocs\
+
+   • dashboard-2_localhost.php
+   • ingest_FIXED_localhost.php
+   • sensor_readings_FIXED_localhost.php
+
+✓ Optional: Create a subfolder (e.g., C:\xampp\htdocs\water_monitor\)
+
+
+STEP 4: DEPLOY JAVASCRIPT FILE
+────────────────────────────────────────────────────────────────────
+✓ If your HTML file references scrip_FIXED.js:
+   - Replace it with scrip_FIXED_localhost.js
+   - Update the <script> tag in your HTML to point to the new file
+
+✓ Place in the same directory as your HTML dashboard file
+
+
+STEP 5: CONFIGURE ESP32
+────────────────────────────────────────────────────────────────────
+Update your ESP32 code to POST data to:
+
+   URL: http://10.140.22.16/ingest_FIXED_localhost.php?station_id=1
+
+   Method: POST
+   Content-Type: application/json
+
+   JSON Payload Example:
+   {
+     "sensorId": "ISUIT-WQTAMS-0001",
+     "tds_val": 12.34,
+     "ph_val": 6.50,
+     "turbidity_val": 1.23,
+     "lead_val": 0.010,
+     "color_val": 9.25,
+     "tds_status": "Safe",
+     "ph_status": "Neutral",
+     "turbidity_status": "Safe",
+     "lead_status": "Neutral",
+     "color_status": "Neutral",
+     "color_result": "Clear"
+   }
+
+
+STEP 6: TEST THE SYSTEM
+────────────────────────────────────────────────────────────────────
+From the PC (localhost):
+   http://localhost/dashboard-2_localhost.php?station_id=1
+
+From other devices on the same network:
+   http://10.140.22.16/dashboard-2_localhost.php?station_id=1
+
+API Test (sensor readings):
+   http://10.140.22.16/sensor_readings_FIXED_localhost.php?station_id=1
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 SYSTEM ARCHITECTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ESP32 Device
+    ↓ (POST sensor data)
+    ↓
+ingest_FIXED_localhost.php ──→ MySQL Database (water_monitoring)
+                                       ↑
+                                       │ (reads latest data)
+                                       │
+sensor_readings_FIXED_localhost.php ←──┘
+    ↑
+    │ (fetches via AJAX every 5 seconds)
+    │
+scrip_FIXED_localhost.js (Frontend)
+    ↓
+dashboard-2_localhost.php (User Interface)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 CUSTOMIZATION OPTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Change Station ID:
+  • In URLs: ?station_id=1  →  ?station_id=2
+  • In scrip_FIXED_localhost.js: Update line 4
+
+Change Fetch Interval:
+  • In scrip_FIXED_localhost.js: Update FETCH_INTERVAL_MS
+  • Default: 5000 (5 seconds)
+
+Change Database Credentials:
+  • Edit the database config section in each PHP file (lines 9-13)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️  TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Issue: "Connection failed" error
+   → Check XAMPP MySQL is running
+   → Verify database 'water_monitoring' exists
+   → Check database credentials
+
+Issue: ESP32 can't connect
+   → Verify ESP32 and PC are on same network
+   → Ping 10.140.22.16 from ESP32
+   → Check Windows Firewall isn't blocking port 80
+   → Verify Apache is running on port 80
+
+Issue: Dashboard shows "No data"
+   → Check if ESP32 has sent data successfully
+   → Verify station_id matches in URLs and database
+   → Check water_data table has records
+
+Issue: JavaScript not loading data
+   → Open browser Developer Console (F12)
+   → Check for CORS or network errors
+   → Verify sensor_readings_FIXED_localhost.php returns JSON
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ VERIFICATION CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+□ XAMPP Apache running
+□ XAMPP MySQL running
+□ Database 'water_monitoring' exists
+□ All 3 PHP files in htdocs directory
+□ JavaScript file deployed
+□ Dashboard accessible via browser
+□ ESP32 configured with correct POST URL
+□ Firewall allows incoming connections on port 80
+□ All devices on same network (10.140.22.x)
+
+
+╔══════════════════════════════════════════════════════════════════════╗
+║  🎉 Setup Complete! Your water monitoring system is ready to use.   ║
+╚══════════════════════════════════════════════════════════════════════╝
